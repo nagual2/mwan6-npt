@@ -283,6 +283,11 @@ main() {
         bash "$SCRIPT_DIR/test_import_from_mwan3.sh" || failed=$((failed + 1))
     fi
 
+    if [ -x "$SCRIPT_DIR/test_router_addr.sh" ]; then
+        log_info "Running router_addr tests (GUA preference)..."
+        bash "$SCRIPT_DIR/test_router_addr.sh" || failed=$((failed + 1))
+    fi
+
     if [ -x "$SCRIPT_DIR/test_detect_lan_prefix.local.sh" ]; then
         log_info "Running detect-lan-prefix local tests..."
         bash "$SCRIPT_DIR/test_detect_lan_prefix.local.sh" || failed=$((failed + 1))

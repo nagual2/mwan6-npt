@@ -53,11 +53,17 @@ mwan6_npt_get_prefix() {
 }
 
 # Get interface primary global IPv6 address (WireGuard / tunnel endpoint).
+# Prefer GUA over ULA (fc00::/7): the fallback SNAT target must be a source
+# the upstream routes back. ULA-only uplinks still fall back to their ULA.
 mwan6_npt_iface_router_addr() {
     local dev="$1"
+    local addrs gua
 
-    ip -6 addr show dev "$dev" scope global 2>/dev/null \
-        | awk '/inet6/ { print $2 }' | cut -d/ -f1 | head -1
+    addrs="$(ip -6 addr show dev "$dev" scope global 2>/dev/null \
+        | awk '/inet6/ { print $2 }' | cut -d/ -f1)"
+    gua="$(printf '%s\n' "$addrs" | grep -vE '^f[cd]' | head -1)"
+    [ -n "$gua" ] || gua="$(printf '%s\n' "$addrs" | head -1)"
+    printf '%s' "$gua"
 }
 
 # Live global prefix of a dynamic (RA/SLAAC) uplink device.
